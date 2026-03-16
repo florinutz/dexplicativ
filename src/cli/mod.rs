@@ -1,5 +1,6 @@
 pub mod lookup;
 pub mod reset;
+pub mod sync;
 pub mod update;
 
 use clap::{Parser, Subcommand};
@@ -54,6 +55,12 @@ pub enum Commands {
         #[arg(long)]
         force: bool,
     },
+    /// Incremental update via XML v5 feed
+    Sync {
+        /// Force full sync (ignore last sync date)
+        #[arg(long)]
+        full: bool,
+    },
     /// Generate shell completions
     Completions {
         /// Shell to generate completions for
@@ -66,6 +73,9 @@ pub async fn dispatch(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
     match &cli.command {
         Some(Commands::Update { file }) => {
             update::run(file.as_deref()).await?;
+        }
+        Some(Commands::Sync { full }) => {
+            sync::run(*full).await?;
         }
         Some(Commands::Reset { force }) => {
             reset::run(*force)?;

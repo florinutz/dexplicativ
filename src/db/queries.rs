@@ -115,6 +115,33 @@ pub async fn lookup(
     Ok(results)
 }
 
+/// Get a value from the meta table.
+pub async fn get_meta(
+    db: &Surreal<Db>,
+    key: &str,
+) -> Result<Option<String>, Box<dyn std::error::Error>> {
+    let mut response = db
+        .query("SELECT VALUE value FROM meta WHERE key = $key LIMIT 1")
+        .bind(("key", key.to_string()))
+        .await?;
+    let values: Vec<String> = response.take(0).unwrap_or_default();
+    Ok(values.into_iter().next())
+}
+
+/// Set a value in the meta table.
+pub async fn set_meta(
+    db: &Surreal<Db>,
+    key: &str,
+    value: &str,
+) -> Result<(), Box<dyn std::error::Error>> {
+    db.query("UPSERT meta SET key = $key, value = $value WHERE key = $key")
+        .bind(("key", key.to_string()))
+        .bind(("value", value.to_string()))
+        .await?
+        .check()?;
+    Ok(())
+}
+
 /// Check if the database has any words imported.
 pub async fn is_populated(db: &Surreal<Db>) -> Result<bool, Box<dyn std::error::Error>> {
     let mut response = db.query("SELECT count() FROM word LIMIT 1").await?;
