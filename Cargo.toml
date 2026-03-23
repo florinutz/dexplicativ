@@ -30,7 +30,7 @@ flate2 = "1"
 reqwest = { version = "0.12", features = ["stream"] }
 futures-util = "0.3"
 indicatif = "0.17"
-quick-xml = "0.37"
+quick-xml = "0.39"
 
 [dev-dependencies]
 tempfile = "3"
